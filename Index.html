@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application for Admission as Member - Board Review Portal</title>
+    <!-- Premium Google Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --border: #cbd5e1;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 2.5rem 2rem;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 2rem;
+        }
+
+        header h2 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.025em;
+        }
+
+        /* Modern Table Wrapper for overflow control */
+        .table-container {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            overflow-x: auto; /* Handles large column widths cleanly */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+            min-width: 1300px; /* Ensures text doesn't unreadably squish */
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-weight: 600;
+            padding: 1rem 0.75rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border-bottom: 2px solid var(--border);
+        }
+
+        th.col-no { width: 45px; text-align: center; }
+        th.col-action { text-align: center; width: 110px; }
+
+        td {
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+            color: #334155;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        /* Specialized Column Typography Layouts */
+        .applicant-block {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .member-type {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-top: 0.15rem;
+        }
+
+        .address-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            max-width: 180px;
+            white-space: normal;
+        }
+
+        .italic-not-required {
+            font-style: italic;
+            color: #94a3b8;
+        }
+
+        /* Dynamic Visual Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-success { background: #dcfce7; color: #15803d; }
+        .badge-neutral { background: #f1f5f9; color: #475569; }
+
+        /* Elegant Form Buttons */
+        .btn {
+            font-family: inherit;
+            font-weight: 500;
+            padding: 0.5rem 0.85rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.825rem;
+        }
+
+        .btn-danger-outline {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid #fca5a5;
+            width: 100%;
+        }
+
+        .btn-danger-outline:hover {
+            background: #fef2f2;
+            border-color: var(--danger);
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: #f1f5f9; color: #334155; }
+        .btn-secondary:hover { background: #e2e8f0; }
+
+        /* Modal Overlay Window Layer */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.2s ease-in-out;
+            z-index: 100;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            width: 100%; max-width: 480px; padding: 2rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            transform: scale(0.95); transition: transform 0.2s ease-in-out;
+        }
+
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; }
+        
+        .form-control {
+            width: 100%; font-family: inherit; font-size: 0.95rem; padding: 0.625rem 0.875rem;
+            border-radius: 8px; border: 1px solid var(--border); background-color: #fff;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+        .form-control[readonly] { background-color: #f8fafc; color: var(--text-muted); cursor: not-allowed; }
+        textarea.form-control { resize: vertical; min-height: 90px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.75rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h2>Application for admission as Member</h2>
+        <h1>Summary Review Dashboard</h1>
+    </header>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-no">No</th>
+                    <th>Name of Applicant</th>
+                    <th>Legal Status</th>
+                    <th>Business</th>
+                    <th>Regd. Address</th>
+                    <th>Date of Inc.</th>
+                    <th>Proposed By</th>
+                    <th>Seconded By</th>
+                    <th>Proposer & Seconder</th>
+                    <th>Eligibility</th>
+                    <th>Trade Disputes</th>
+                    <th>Member Previously</th>
+                    <th>Other Memberships</th>
+                    <th class="col-action">Objection</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Row 1 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 600;">1</td>
+                    <td>
+                        <span class="applicant-block">James Global (Pvt) Ltd</span>
+                        <span class="member-type">(General Member)</span>
+                    </td>
+                    <td>Company</td>
+                    <td>Mineral Sands Exploration</td>
+                    <td><div class="address-text">351, Pannipitiya Road, Thalawathgoda</div></td>
+                    <td>15/03/2018</td>
+                    <td>Bileeta (Pvt) Ltd</td>
+                    <td>Macksons Paint lanka (Pvt) Ltd</td>
+                    <td><span class="badge badge-neutral">Compliant</span></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td>None</td>
+                    <td>No</td>
+                    <td>-</td>
+                    <td><button class="btn btn-danger-outline" onclick="openPopup('James Global (Pvt) Ltd')">I Object</button></td>
+                </tr>
+
+                <!-- Row 2 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 600;">2</td>
+                    <td>
+                        <span class="applicant-block">Midwest Heavy Sands (Pvt) Ltd</span>
+                        <span class="member-type">(General Member)</span>
+                    </td>
+                    <td>Company</td>
+                    <td>Manufacturers and Exporters of Heavy Minerals</td>
+                    <td><div class="address-text">29 ½, Havelock Road, Colombo 06</div></td>
+                    <td>09/11/2022</td>
+                    <td>Capital Metals Lanka (Private) Ltd</td>
+                    <td>The Traveller Global (Pvt) Ltd</td>
+                    <td><span class="badge badge-neutral">Compliant</span></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td>None</td>
+                    <td>No</td>
+                    <td>-</td>
+                    <td><button class="btn btn-danger-outline" onclick="openPopup('Midwest Heavy Sands (Pvt) Ltd')">I Object</button></td>
+                </tr>
+
+                <!-- Row 3 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 600;">3</td>
+                    <td>
+                        <span class="applicant-block">Ambokka Holdings Ltd</span>
+                        <span class="member-type">(Associate Member)</span>
+                    </td>
+                    <td>Company</td>
+                    <td>Hospitality</td>
+                    <td><div class="address-text">3/17, Kynsey Road, Colombo 08</div></td>
+                    <td>19/07/2011</td>
+                    <td class="italic-not-required">Not required</td>
+                    <td class="italic-not-required">Not required</td>
+                    <td>-</td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td>None</td>
+                    <td>No</td>
+                    <td>British Business Group Bombay</td>
+                    <td><button class="btn btn-danger-outline" onclick="openPopup('Ambokka Holdings Ltd')">I Object</button></td>
+                </tr>
+
+                <!-- Row 4 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 600;">4</td>
+                    <td>
+                        <span class="applicant-block">JAT Holdings Plc</span>
+                        <span class="member-type">(General Member)</span>
+                    </td>
+                    <td>Company</td>
+                    <td>Manufacturers of Paint</td>
+                    <td><div class="address-text">351, Pannipitiya Road, Thalawathgoda</div></td>
+                    <td>01/07/1993</td>
+                    <td>Bileeta (Pvt) Ltd</td>
+                    <td>Macksons Paint lanka (Pvt) Ltd</td>
+                    <td><span class="badge badge-neutral">Compliant</span></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td>None</td>
+                    <td>No</td>
+                    <td>Sri Lanka Italy BC</td>
+                    <td><button class="btn btn-danger-outline" onclick="openPopup('JAT Holdings Plc')">I Object</button></td>
+                </tr>
+
+                <!-- Row 5 -->
+                <tr>
+                    <td style="text-align: center; font-weight: 600;">5</td>
+                    <td>
+                        <span class="applicant-block">Adhitya Ayurveda (Pvt) Ltd</span>
+                        <span class="member-type">(General Member)</span>
+                    </td>
+                    <td>Company</td>
+                    <td>Ayurveda Healthcare</td>
+                    <td><div class="address-text">395/4, Harischandra Mw, Anuradhapura</div></td>
+                    <td>24/12/2019</td>
+                    <td>Jetwing Travels (Pvt) Ltd</td>
+                    <td>The Traveller Global (Pvt) Ltd</td>
+                    <td><span class="badge badge-neutral">Compliant</span></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td>None</td>
+                    <td>No</td>
+                    <td>North Central Province Chamber of Commerce</td>
+                    <td><button class="btn btn-danger-outline" onclick="openPopup('Adhitya Ayurveda (Pvt) Ltd')">I Object</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Dynamic Overlay Modal -->
+<div id="popupOverlay" class="modal-overlay">
+    <div class="modal">
+        <h3 class="modal-title">Submit Board Objection</h3>
+        <div class="form-group">
+            <label for="applicant">Target Applicant</label>
+            <input type="text" id="applicant" class="form-control" readonly>
+        </div>
+        <div class="form-group">
+            <label for="name">Your Name / Board Member ID</label>
+            <input type="text" id="name" class="form-control" placeholder="Enter your full official title">
+        </div>
+        <div class="form-group">
+            <label for="comment">Reason for Corporate Objection</label>
+            <textarea id="comment" class="form-control" placeholder="Provide complete compliance or dispute details..."></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closePopup()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitObjection()">Submit Objection</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openPopup(applicantName) {
+    document.getElementById("applicant").value = applicantName;
+    document.getElementById("popupOverlay").classList.add("active");
+    document.getElementById("name").focus();
+}
+
+function closePopup() {
+    document.getElementById("popupOverlay").classList.remove("active");
+    document.getElementById("name").value = "";
+    document.getElementById("comment").value = "";
+}
+
+function submitObjection() {
+    let applicant = document.getElementById("applicant").value;
+    let name = document.getElementById("name").value.trim();
+    let comment = document.getElementById("comment").value.trim();
+
+    if(name === "" || comment === "") {
+        alert("Please complete both identity validation and documentation reason fields.");
+        return;
+    }
+
+    // Insert your unique Webhook URL here to stream data directly into your databases
+    let webhookUrl = "https://hook.eu1.make.com/6hle91cdlyy8h9w44ybukv44enzer5k1"; 
+
+    let payload = {
+        "applicant": applicant,
+        "name": name,
+        "comment": comment
+    };
+
+    fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(response => {
+        alert("Formal objection recorded. The Secretariat has been alerted.");
+        closePopup();
+    })
+    .catch(error => {
+        alert("Network routing error. Verify API configuration endpoints.");
+        console.error("Error:", error);
+    });
+}
+
+// Click backdrop to close window panel action handler
+document.getElementById("popupOverlay").addEventListener("click", function(e) {
+    if(e.target === this) closePopup();
+});
+</script>
+
+</body>
+</html>
